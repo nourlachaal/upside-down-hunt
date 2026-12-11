@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Upside Down Hunt</title>
+<meta name="claude:search" content="A mobile progress tracker for a booth scavenger hunt. Players scan a QR code carried by each of three officers and watch three Christmas-style bulbs light up, from 0/3 to 3/3, then show the win screen at the booth. Dark, red neon look inspired by 1980s sci-fi horror TV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a14;--panel:#110c14;--red:#e82020;--cream:#f0e1cd;--soft:#ff9f94;--dim:#7d6f78;
+  color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070a14}}
+:root[data-theme="dark"]{--bg:#070a14}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:radial-gradient(120% 60% at 50% 0%,#3a0709 0%,var(--bg) 62%) var(--bg);color:var(--cream);
+  font:400 17px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:0 20px 40px}
+.wire{width:100%;max-width:480px;height:120px;position:relative}
+.wire svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bulb{transition:fill .6s,filter .6s}
+h1{font:700 clamp(34px,10vw,52px)/1.02 "Libre Baskerville",Georgia,serif;color:var(--red);text-align:center;margin:4px 0 6px;
+  text-shadow:0 0 14px rgba(232,32,32,.85),0 0 40px rgba(232,32,32,.45)}
+.sub{color:var(--soft);text-align:center;margin:0 0 22px;max-width:30ch}
+.count{font:700 84px/1 "Libre Baskerville",Georgia,serif;color:var(--cream);text-shadow:0 0 22px rgba(232,32,32,.6);margin:0}
+.count small{font-size:34px;color:var(--dim)}
+.msg{min-height:26px;margin:6px 0 18px;color:var(--soft);text-align:center;font-weight:600}
+.list{width:100%;max-width:480px;display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.slot{background:var(--panel);border:2px solid #3a1519;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.slot.on{border-color:var(--red);box-shadow:0 0 18px rgba(232,32,32,.35)}
+.dot{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 22px "Libre Baskerville",Georgia,serif;background:#241519;color:var(--dim)}
+.on .dot{background:var(--red);color:#1a0505}
+.slot b{display:block;font-weight:600}
+.slot span{color:var(--dim);font-size:15px}
+.on span{color:var(--cream);letter-spacing:.06em;font-weight:600}
+.win{width:100%;max-width:480px;text-align:center;border:3px solid var(--red);border-radius:18px;padding:22px 16px;margin:0 0 18px;
+  background:rgba(232,32,32,.1);animation:pulse 1.8s ease-in-out infinite}
+.win h2{font:700 30px/1.1 "Libre Baskerville",Georgia,serif;margin:0 0 8px;color:var(--cream)}
+.win p{margin:4px 0;color:var(--soft)}
+.clock{font:600 30px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;color:var(--cream);font-variant-numeric:tabular-nums}
+.hint{max-width:34ch;text-align:center;color:var(--dim);font-size:15px;margin-top:22px}
+@keyframes pulse{50%{box-shadow:0 0 34px rgba(232,32,32,.65)}}
+@media (prefers-reduced-motion:reduce){.win{animation:none}.bulb{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wire" aria-hidden="true">
+  <svg viewBox="0 0 480 120" preserveAspectRatio="xMidYMin meet">
+    <path id="w" d="M0 30" fill="none" stroke="#2a2a2a" stroke-width="4"/>
+    <g id="bulbs"></g>
+  </svg>
+</div>
+<h1>The Upside Down Hunt</h1>
+<p class="sub">Five officers are loose and a letter is hidden. Scan every QR code you find.</p>
+<p class="count" aria-live="polite"><span id="n">0</span><small>/6</small></p>
+<p class="msg" id="msg"></p>
+<section class="win" id="win" hidden>
+  <h2>You found every clue!</h2>
+  <p>Show this screen at the booth to claim your gift.</p>
+  <div class="clock" id="clock">--:--:--</div>
+</section>
+<ul class="list" id="list"></ul>
+<p class="hint">Your progress is saved on this phone. Keep this page and scan the next clue.</p>
+
+<script>
+var OFF=[{k:"lab-4271",c:"LAB-4271",t:"Officer 1",x:44,y:44,col:"#ff3b30"},{k:"gate-3856",c:"GATE-3856",t:"Officer 2",x:124,y:56,col:"#ffd23f"},{k:"void-9158",c:"VOID-9158",t:"Officer 3",x:204,y:46,col:"#3ea0ff"},{k:"hawk-2064",c:"HAWK-2064",t:"Officer 4",x:284,y:32,col:"#3ddc84"},{k:"lumen-7710",c:"LUMEN-7710",t:"Officer 5",x:364,y:40,col:"#ff8a2b"},{k:"mind-1983",c:"MIND-1983",t:"The hidden envelope",x:444,y:54,col:"#c77dff"}];
+var found=[false,false,false,false,false,false],timer=null;
+function load(){try{var v=JSON.parse(localStorage.getItem("uidh-found")||"null");if(Array.isArray(v)&&v.length<=6){found=v.map(Boolean);while(found.length<6)found.push(false)}}catch(e){}}
+function save(){try{localStorage.setItem("uidh-found",JSON.stringify(found))}catch(e){}}
+function route(){
+  var h=decodeURIComponent(location.hash.replace("#","")).toLowerCase(),msg="";
+  if(h==="reset-me"){found=[false,false,false,false,false,false];save();msg="Progress reset."}
+  else if(h){
+    var i=OFF.findIndex(function(o){return o.k===h});
+    if(i<0){msg="This code is not valid. Scan an officer’s QR code."}
+    else{var nm=OFF[i].t;msg=found[i]?"You already found "+nm+".":nm+" found!";found[i]=true;save()}
+  }
+  render(msg);
+}
+function render(msg){
+  var n=found.filter(Boolean).length;
+  document.getElementById("n").textContent=n;
+  document.getElementById("msg").textContent=msg;
+  var b="";
+  OFF.forEach(function(o,i){
+    var on=found[i];
+    b+='<g><line x1="'+o.x+'" y1="'+(o.y-2)+'" x2="'+o.x+'" y2="'+(o.y+14)+'" stroke="#2a2a2a" stroke-width="5"/>'+
+       '<ellipse class="bulb" cx="'+o.x+'" cy="'+(o.y+34)+'" rx="14" ry="20" fill="'+(on?o.col:"#2b2226")+'" style="filter:'+(on?"drop-shadow(0 0 14px "+o.col+")":"none")+'"/></g>';
+  });
+  document.getElementById("bulbs").innerHTML=b;
+  var l="";
+  OFF.forEach(function(o,i){
+    l+='<li class="slot'+(found[i]?" on":"")+'"><div class="dot">'+(i+1)+'</div><div><b>'+o.t+'</b><span>'+(found[i]?"Code: "+o.c:"Not found yet")+'</span></div></li>';
+  });
+  document.getElementById("list").innerHTML=l;
+  var w=document.getElementById("win");w.hidden=(n<6);
+  clearInterval(timer);
+  if(n===6){tick();timer=setInterval(tick,1000)}
+}
+function tick(){var d=new Date(),p=function(x){return(x<10?"0":"")+x};document.getElementById("clock").textContent=p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}
+function wire(){var p=[{x:-10,y:34}].concat(OFF.map(function(o){return{x:o.x,y:o.y}})).concat([{x:490,y:44}]);var d="M"+p[0].x+" "+p[0].y;for(var i=1;i<p.length-1;i++){d+=" Q"+p[i].x+" "+p[i].y+" "+(p[i].x+p[i+1].x)/2+" "+(p[i].y+p[i+1].y)/2}d+=" L"+p[p.length-1].x+" "+p[p.length-1].y;document.getElementById("w").setAttribute("d",d)}
+wire();
+window.addEventListener("hashchange",route);
+load();route();
+</script>
+</body>
+</html>
